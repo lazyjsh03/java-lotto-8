@@ -16,5 +16,21 @@ public class Lotto {
         }
     }
 
-    // TODO: 추가 기능 구현
+    // 당첨 번호와 대조 메서드
+    public Rank compare(List<Integer> winningNumbers, int bonusNumber) {
+        int count = 0;
+        boolean hasBonus = false;
+
+        for (int i = 0; i < numbers.size(); i++) {
+            if (winningNumbers.contains(numbers.get(i))) {
+                count++;
+            }
+        }
+
+        if (numbers.contains(bonusNumber)) {
+            hasBonus = true;
+        }
+
+        return Rank.valueOf(count, hasBonus);
+    }
 }
