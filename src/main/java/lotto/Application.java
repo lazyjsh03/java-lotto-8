@@ -4,8 +4,10 @@ import camp.nextstep.edu.missionutils.Console;
 import camp.nextstep.edu.missionutils.Randoms;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.StringTokenizer;
 
 public class Application {
@@ -56,11 +58,15 @@ public class Application {
         validatePositive(bonusNumber, "[ERROR] 보너스 번호는 0보다 커야 합니다.");
 
         winningNumberList = new ArrayList<>();
+        // 당첨 번호 중복 겁사를 위한 임시 셋
+        Set<Integer> winningNumberSet = new HashSet<>();
         while (tokenizer.hasMoreTokens()) {
             int number = parsePositiveNumber(tokenizer.nextToken().trim(), "[ERROR] 당첨 번호는 숫자여야 합니다.");
             validatePositive(number, "[ERROR] 당첨 번호는 0보다 커야 합니다.");
+            validateNotDuplicate(winningNumberSet, number, "[ERROR] 당첨 번호는 중복될 수 없습니다.");
             winningNumberList.add(number);
         }
+        validateBonusNotDuplicate(winningNumberSet, bonusNumber, "[ERROR] 보너스 번호는 당첨 번호와 중복될 수 없습니다.");
 
         compareLotto(lottoList);
         aggregateLotto();
@@ -136,6 +142,20 @@ public class Application {
     // 0보다 큰지 검증
     private static void validatePositive(int number, String message) {
         if (number <= 0) {
+            throw new IllegalArgumentException(message);
+        }
+    }
+
+    // 당첨 번호 중복 검사
+    private static void validateNotDuplicate(Set<Integer> numbers, int number, String message) {
+        if (!numbers.add(number)) {
+            throw new IllegalArgumentException(message);
+        }
+    }
+
+    // 보너스 번호가 당첨 번호와 중복되는지 검사
+    private static void validateBonusNotDuplicate(Set<Integer> numbers, int bonus, String message) {
+        if (numbers.contains(bonus)) {
             throw new IllegalArgumentException(message);
         }
     }
