@@ -24,7 +24,7 @@ public class Application {
 
         // 로또 구입 금액 입력
         System.out.println("구입금액을 입력해 주세요.");
-        inputMoney = Integer.parseInt(Console.readLine());
+        inputMoney = parsePurchaseMoney(Console.readLine());
 
         // 금액에 맞게 로또 구매
         List<Lotto> lottoList = new ArrayList<>();
@@ -42,15 +42,24 @@ public class Application {
         }
         System.out.println(sb.toString());
 
-        // 당첨 번호, 보너스 번호 입력
+        // 당첨 번호 입력
         System.out.println("당첨 번호를 입력해 주세요.");
-        StringTokenizer tokenizer = new StringTokenizer(Console.readLine(), ",");
+        String winningNumbersInput = Console.readLine();
+        StringTokenizer tokenizer = new StringTokenizer(winningNumbersInput, ",");
+        // 예외처리
+        validateWinningNumberCount(tokenizer.countTokens());
+
+        // 보너스 번호 입력
         System.out.println("보너스 번호를 입력해 주세요.");
-        bonusNumber = Integer.parseInt(Console.readLine());
+        // 입력, 예외처리
+        bonusNumber = parsePositiveNumber(Console.readLine(), "[ERROR] 보너스 번호는 숫자여야 합니다.");
+        validatePositive(bonusNumber, "[ERROR] 보너스 번호는 0보다 커야 합니다.");
 
         winningNumberList = new ArrayList<>();
         while (tokenizer.hasMoreTokens()) {
-            winningNumberList.add(Integer.parseInt(tokenizer.nextToken()));
+            int number = parsePositiveNumber(tokenizer.nextToken().trim(), "[ERROR] 당첨 번호는 숫자여야 합니다.");
+            validatePositive(number, "[ERROR] 당첨 번호는 0보다 커야 합니다.");
+            winningNumberList.add(number);
         }
 
         compareLotto(lottoList);
@@ -99,5 +108,42 @@ public class Application {
 
         sb.append("총 수익률은 " + calculateRateOfReward() + "%입니다.");
         System.out.println(sb.toString());
+    }
+
+    // 로또 구입 금액 예외처리
+    private static int parsePurchaseMoney(String input) {
+        int money = parsePositiveNumber(input, "[ERROR] 로또 구입 금액은 숫자여야 합니다.");
+        validatePositive(money, "[ERROR] 로또 구입 금액은 0보다 커야 합니다.");
+        return money;
+    }
+
+    // 숫자 검증
+    private static int parsePositiveNumber(String input, String nonNumericMessage) {
+        try {
+            if (input == null) {
+                throw new IllegalArgumentException(nonNumericMessage);
+            }
+            String trimmed = input.trim();
+            if (trimmed.isEmpty()) {
+                throw new IllegalArgumentException(nonNumericMessage);
+            }
+            return Integer.parseInt(trimmed);
+        } catch (NumberFormatException e) {
+            throw new IllegalArgumentException(nonNumericMessage);
+        }
+    }
+
+    // 0보다 큰지 검증
+    private static void validatePositive(int number, String message) {
+        if (number <= 0) {
+            throw new IllegalArgumentException(message);
+        }
+    }
+
+    // 당첨 번호 개수 검증
+    private static void validateWinningNumberCount(int count) {
+        if (count != 6) {
+            throw new IllegalArgumentException("[ERROR] 당첨 번호는 6개여야 합니다.");
+        }
     }
 }
