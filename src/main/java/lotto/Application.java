@@ -60,6 +60,7 @@ public class Application {
         winningNumberList = new ArrayList<>();
         // 당첨 번호 중복 겁사를 위한 임시 셋
         Set<Integer> winningNumberSet = new HashSet<>();
+        
         while (tokenizer.hasMoreTokens()) {
             int number = parsePositiveNumber(tokenizer.nextToken().trim(), "[ERROR] 당첨 번호는 숫자여야 합니다.");
             validatePositive(number, "[ERROR] 당첨 번호는 0보다 커야 합니다.");
